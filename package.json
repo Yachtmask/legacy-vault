@@ -1,0 +1,17 @@
+{
+  "name": "legacy-vault",
+  "version": "1.0.0",
+  "description": "A dead man's switch vault for native QMS on QMS Testnet 2",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node test/vault.test.js",
+    "test:ui": "node test/ui.test.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "ethers": "^6.13.4",
+    "ganache": "^7.9.2",
+    "solc": "0.8.28",
+    "jsdom": "^26.0.0"
+  }
+}

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy Vault · a dead man's switch on QMS Testnet 2</title>
+<style>
+:root{--bg:#e8eeeb;--ink:#12302f;--mute:#5c716f;--line:#cdd9d5;--card:#fbfcfb;--acc:#b5591f;--acc2:#12302f;--ok:#25734a;--bad:#a3302a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:22px 18px 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:700 1.3rem Georgia,"Iowan Old Style",serif}
+.chip{font-size:.85rem;color:var(--mute)}
+button{font:inherit;border:0;border-radius:8px;padding:9px 15px;cursor:pointer;background:var(--acc2);color:#fff}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+button.go{background:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{margin:34px 0 26px}
+.hero h1{font:700 clamp(2rem,6vw,3.1rem)/1.1 Georgia,"Iowan Old Style",serif;margin:0 0 10px;max-width:15em}
+.hero p{margin:0;max-width:36em;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:20px}
+h2{font:700 1.15rem Georgia,serif;margin:0 0 12px}
+label{display:block;font-size:.88rem;color:var(--mute);margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.vault{border-top:1px solid var(--line);padding:16px 0}
+.vault:first-of-type{border-top:0;padding-top:0}
+.vhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.bal{font:700 1.6rem Georgia,serif}
+.meta{color:var(--mute);font-size:.88rem;word-break:break-all}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.warn{background:var(--acc)}
+.bar i.dead{background:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.acts input{width:110px}
+.empty{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:92vw;display:none;z-index:9}
+#toast.err{background:var(--bad)}
+#toast a{color:#ffd9b8}
+#notice{background:#fff4e8;border:1px solid #efc9a3;border-radius:12px;padding:14px;margin-bottom:20px;display:none}
+a{color:var(--acc)}
+footer{color:var(--mute);font-size:.85rem;margin-top:30px}
+code{background:#dfe8e4;padding:1px 5px;border-radius:4px;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">Legacy Vault</div>
+    <div>
+      <span class="chip" id="net">QMS Testnet 2 · connecting…</span>
+      <button id="connect">Connect wallet</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Funds that pass on if you stop checking in.</h1>
+    <p>Lock QMS in a vault, name who should receive it, and check in now and then. Miss your window and your beneficiary can claim the vault. Until then every coin is yours, and you can withdraw at any time. No admin, no fees, no one in the middle.</p>
+  </section>
+
+  <div id="notice"></div>
+
+  <section class="panel" id="create">
+    <h2>Create a vault</h2>
+    <label for="ben">Beneficiary address</label>
+    <input id="ben" placeholder="0x…" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <div>
+        <label for="amt">Amount to lock (QMS)</label>
+        <input id="amt" type="number" min="0" step="any" placeholder="1.0">
+      </div>
+      <div>
+        <label for="ivn">Check in every</label>
+        <div class="row" style="gap:8px">
+          <input id="ivn" type="number" min="1" step="1" value="30">
+          <select id="ivu"><option value="60">minutes</option><option value="3600">hours</option><option value="86400" selected>days</option></select>
+        </div>
+      </div>
+    </div>
+    <p class="meta">Tip for a quick demo: choose 1 minute, wait, and try claiming from the beneficiary's wallet.</p>
+    <button class="go" id="make">Create vault</button>
+  </section>
+
+  <section class="panel">
+    <h2>Your vaults</h2>
+    <div id="mine" class="empty">Connect your wallet to see your vaults.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Left to you</h2>
+    <div id="inherit" class="empty">Connect your wallet to see vaults that name you as beneficiary.</div>
+  </section>
+
+  <footer>
+    Testnet only. Funds have no real value, and testnet state can be reset. Built for
+    <a href="https://docs.qms.finance" target="_blank" rel="noopener">QMS</a>, a post-quantum, EVM-compatible layer 1.
+    Contract source and tests are in the GitHub repository.
+  </footer>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="ethers.umd.min.js"></script>
+<script>
+// ---- Configuration (edit after you deploy) --------------------------------
+const CONTRACT = "0xBb4cd4FC7f9C4387A6681cAfa10d77EFA0b1EF69";   // deployed LegacyVault on QMS Testnet. Open the page with ?contract=0x… to try a different deployment
+const CHAIN_ID = 19480;
+const RPC = "https://rpc.testnet.qms.finance";
+const EXPLORER = "https://testnet.qmsscan.io";
+// ---------------------------------------------------------------------------
+
+const ABI = [
+  "function createVault(address beneficiary, uint64 interval) payable returns (uint256 id)",
+  "function checkIn(uint256 id)",
+  "function deposit(uint256 id) payable",
+  "function withdraw(uint256 id, uint256 amount)",
+  "function claim(uint256 id)",
+  "function getVault(uint256 id) view returns (address owner,address beneficiary,uint64 interval,uint64 lastCheckIn,bool claimed,uint256 balance,uint256 expiresAt,bool claimable)",
+  "function vaultsOfOwner(address) view returns (uint256[])",
+  "function vaultsOfBeneficiary(address) view returns (uint256[])",
+  "error NotOwner()","error NotBeneficiary()","error NotExpired()","error AlreadyClaimed()",
+  "error BadBeneficiary()","error BadInterval()","error NoFunds()","error InsufficientBalance()",
+  "error TransferFailed()","error Reentrancy()"
+];
+const FRIENDLY = {
+  NotOwner: "Only the vault owner can do that.", NotBeneficiary: "Only the named beneficiary can claim.",
+  NotExpired: "The owner is still within their check-in window, so this vault can't be claimed yet.",
+  AlreadyClaimed: "This vault has already been claimed.", BadBeneficiary: "Pick a different beneficiary address (not empty, not yourself).",
+  BadInterval: "Check-in period must be between 1 minute and 5 years.", NoFunds: "Enter an amount greater than zero.",
+  InsufficientBalance: "That is more than the vault holds.", TransferFailed: "The transfer failed.", Reentrancy: "Blocked a repeated call."
+};
+
+const $ = id => document.getElementById(id);
+const E = ethers;
+const contractAddr = new URLSearchParams(location.search).get("contract") || CONTRACT;
+const hasContract = E.isAddress(contractAddr);
+let account = null, signer = null, wc = null;          // wc = contract bound to the wallet
+const reader = new E.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork: true });
+let rc = hasContract ? new E.Contract(contractAddr, ABI, reader) : null;   // read-only contract
+let rows = { mine: [], inherit: [] };
+
+function short(a){ return a.slice(0,6) + "…" + a.slice(-4); }
+function fmtQ(w){ return Number(E.formatEther(w)).toLocaleString(undefined,{maximumFractionDigits:6}); }
+function dur(s){
+  s = Math.max(0, Math.floor(s)); const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  if (d) return d + "d " + h + "h"; if (h) return h + "h " + m + "m"; if (m) return m + "m " + (s%60) + "s"; return s + "s";
+}
+function toast(msg, err, link){
+  const t = $("toast"); t.className = err ? "err" : ""; t.textContent = msg;
+  if (link){ t.append(" "); const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "View transaction"; t.append(a); }
+  t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", err ? 9000 : 6000);
+}
+function explain(e){
+  if (e.revert && FRIENDLY[e.revert.name]) return FRIENDLY[e.revert.name];
+  try { const p = (wc || rc).interface.parseError(e.data || e.error?.data || e.info?.error?.data); if (p && FRIENDLY[p.name]) return FRIENDLY[p.name]; } catch {}
+  const m = e.shortMessage || e.reason || e.message || "Something went wrong.";
+  if (/user rejected|denied/i.test(m)) return "You cancelled the request in your wallet.";
+  if (/insufficient funds/i.test(m)) return "Not enough QMS in your wallet. Use the testnet faucet at faucet.testnet.qms.finance.";
+  return m.length > 160 ? m.slice(0,160) + "…" : m;
+}
+
+async function pulse(){
+  try { const n = await reader.getBlockNumber(); $("net").textContent = "QMS Testnet 2 · block " + n.toLocaleString(); }
+  catch { $("net").textContent = "QMS Testnet 2 · offline"; }
+}
+
+function notice(html){ const n = $("notice"); n.innerHTML = html; n.style.display = html ? "block" : "none"; }
+if (!hasContract) notice("<strong>No contract set yet.</strong> Deploy <code>LegacyVault.sol</code> from the repository, then paste its address into <code>CONTRACT</code> at the top of the script in <code>index.html</code>, or open this page with <code>?contract=0xYourAddress</code>.");
+
+async function connect(){
+  if (!window.ethereum) return toast("No wallet found. Install MetaMask or open this page in a wallet browser.", true);
+  try {
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+    const hex = "0x" + CHAIN_ID.toString(16);
+    try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+    catch (e) {
+      if (e.code === 4902 || /unrecognized|not added/i.test(e.message || ""))
+        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: "QMS Testnet", rpcUrls: [RPC],
+          nativeCurrency: { name: "QMS", symbol: "QMS", decimals: 18 }, blockExplorerUrls: [EXPLORER] }] });
+      else throw e;
+    }
+    const bp = new E.BrowserProvider(window.ethereum);
+    if (Number((await bp.getNetwork()).chainId) !== CHAIN_ID) return toast("Switch your wallet to QMS Testnet (chain " + CHAIN_ID + ").", true);
+    signer = await bp.getSigner(); account = await signer.getAddress();
+    if (hasContract) { wc = new E.Contract(contractAddr, ABI, signer); rc = new E.Contract(contractAddr, ABI, bp); }
+    $("connect").textContent = short(account); $("connect").className = "alt";
+    await refresh();
+  } catch (e) { toast(explain(e), true); }
+}
+
+async function load(ids){
+  return Promise.all(ids.map(async id => { const v = await rc.getVault(id); return { id: Number(id), v }; }));
+}
+async function refresh(){
+  if (!rc || !account) return;
+  try {
+    const [o, b] = await Promise.all([rc.vaultsOfOwner(account), rc.vaultsOfBeneficiary(account)]);
+    const mine = await load(o.slice().reverse());
+    const inh = (await load([...new Set(b.map(Number))].reverse())).filter(r => r.v.beneficiary.toLowerCase() === account.toLowerCase());
+    rows = { mine, inherit: inh }; render();
+  } catch (e) { toast(explain(e), true); }
+}
+
+function render(){
+  const now = Date.now()/1000;
+  // Keep whatever the person is typing: the list redraws every second for the countdowns.
+  const keep = {}; let focusId = null;
+  document.querySelectorAll(".vault").forEach(box => {
+    const i = box.querySelector("input"); if (!i) return;
+    const k = box.closest(".panel").querySelector("h2").textContent + box.dataset.id;
+    keep[k] = i.value; if (document.activeElement === i) focusId = k;
+  });
+  $("mine").innerHTML = rows.mine.length ? rows.mine.map(({id, v}) => {
+    const left = Number(v.expiresAt) - now, pct = Math.max(0, Math.min(100, left / Number(v.interval) * 100));
+    const state = v.claimed ? "Claimed by your beneficiary" : left <= 0 ? "Check-in overdue, your beneficiary can claim" : "Next check-in due in " + dur(left);
+    const cls = v.claimed || left <= 0 ? "dead" : pct < 25 ? "warn" : "";
+    const live = !v.claimed;
+    return `<div class="vault" data-id="${id}">
+      <div class="vhead"><span class="bal">${fmtQ(v.balance)} QMS</span><span class="meta">Vault #${id}</span></div>
+      <div class="meta">Beneficiary ${v.beneficiary}</div>
+      <div class="bar"><i class="${cls}" style="width:${v.claimed ? 100 : pct}%"></i></div>
+      <div class="meta">${state}</div>
+      ${live ? `<div class="acts">
+        <button data-act="checkin">I'm still here</button>
+        <input type="number" min="0" step="any" placeholder="QMS" aria-label="Amount">
+        <button class="alt" data-act="deposit">Add</button>
+        <button class="alt" data-act="withdraw">Withdraw</button></div>` : ""}
+    </div>`;
+  }).join("") : "You have no vaults yet. Create one above.";
+
+  $("inherit").innerHTML = rows.inherit.length ? rows.inherit.map(({id, v}) => {
+    const left = Number(v.expiresAt) - now;
+    const state = v.claimed ? "Already claimed" : v.balance === 0n ? "Empty" : left <= 0 ? "Ready to claim" : "Locked for another " + dur(left);
+    return `<div class="vault" data-id="${id}">
+      <div class="vhead"><span class="bal">${fmtQ(v.balance)} QMS</span><span class="meta">Vault #${id}</span></div>
+      <div class="meta">From ${v.owner}</div><div class="meta">${state}</div>
+      <div class="acts"><button class="go" data-act="claim" ${!v.claimed && v.balance > 0n && left <= 0 ? "" : "disabled"}>Claim</button></div>
+    </div>`;
+  }).join("") : "Nothing has been left to this wallet.";
+
+  document.querySelectorAll(".vault").forEach(box => {
+    const i = box.querySelector("input"); if (!i) return;
+    const k = box.closest(".panel").querySelector("h2").textContent + box.dataset.id;
+    if (keep[k] !== undefined) i.value = keep[k];
+    if (focusId === k) i.focus();
+  });
+}
+
+async function send(label, method, args, value){
+  if (!wc) return toast(account ? "Set the contract address first." : "Connect your wallet first.", true);
+  try {
+    toast(label + "… confirm in your wallet.");
+    const ov = value ? { value } : {};
+    // Add a 30% margin to the gas estimate: the contract stores timestamps, which can make estimates run slightly low.
+    let est;
+    try { est = await wc[method].estimateGas(...args, ov); }
+    catch (e) { await wc[method].staticCall(...args, ov); throw e; }   // staticCall surfaces the readable revert reason
+    const tx = await wc[method](...args, { ...ov, gasLimit: est * 13n / 10n });
+    toast("Waiting for confirmation…", false, EXPLORER + "/tx/" + tx.hash);
+    await tx.wait(); toast("Done.", false, EXPLORER + "/tx/" + tx.hash); await refresh();
+  } catch (e) { toast(explain(e), true); }
+}
+
+$("connect").onclick = connect;
+$("make").onclick = () => {
+  const ben = $("ben").value.trim(), amt = $("amt").value.trim(), iv = Number($("ivn").value) * Number($("ivu").value);
+  if (!E.isAddress(ben)) return toast("Enter a valid beneficiary address (starts with 0x).", true);
+  if (!(Number(amt) > 0)) return toast("Enter how much QMS to lock.", true);
+  if (!(iv >= 60)) return toast("Check-in period must be at least 1 minute.", true);
+  send("Creating vault", "createVault", [ben, iv], E.parseEther(amt));
+};
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-act]"); if (!b) return;
+  const box = b.closest(".vault"), id = BigInt(box.dataset.id), inp = box.querySelector("input");
+  const amt = () => { if (!(Number(inp.value) > 0)) { toast("Enter an amount first.", true); return null; } return E.parseEther(inp.value); };
+  const act = b.dataset.act;
+  if (act === "checkin") send("Checking in", "checkIn", [id]);
+  if (act === "claim") send("Claiming", "claim", [id]);
+  if (act === "deposit") { const a = amt(); if (a) send("Adding funds", "deposit", [id], a); }
+  if (act === "withdraw") { const a = amt(); if (a) send("Withdrawing", "withdraw", [id, a]); }
+});
+
+setInterval(render, 1000);
+setInterval(() => { pulse(); refresh(); }, 15000);
+pulse();
+</script>
+</body>
+</html>
