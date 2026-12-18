@@ -2,69 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c091a">
 <title>Legacy Vault · a dead man's switch on QMS Testnet 2</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23ff9a3c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M11 14v-3a5 5 0 0 1 10 0v3' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='9' y='14' width='14' height='10' rx='3' fill='white'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#e8eeeb;--ink:#12302f;--mute:#5c716f;--line:#cdd9d5;--card:#fbfcfb;--acc:#b5591f;--acc2:#12302f;--ok:#25734a;--bad:#a3302a}
+:root{--bg:#0c091a;--bg2:#15102b;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--ink:#f4f1ff;--mute:#a8a2c8;
+--vio:#7c5cff;--vio2:#a78bfa;--cop:#ff9a3c;--mint:#3ddc97;--pink:#ff5c8a;--grad:linear-gradient(120deg,#7c5cff 0%,#b66cff 45%,#ff9a3c 100%)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:900px;margin:0 auto;padding:22px 18px 70px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font:700 1.3rem Georgia,"Iowan Old Style",serif}
-.chip{font-size:.85rem;color:var(--mute)}
-button{font:inherit;border:0;border-radius:8px;padding:9px 15px;cursor:pointer;background:var(--acc2);color:#fff}
-button.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-button.go{background:var(--acc)}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.hero{margin:34px 0 26px}
-.hero h1{font:700 clamp(2rem,6vw,3.1rem)/1.1 Georgia,"Iowan Old Style",serif;margin:0 0 10px;max-width:15em}
-.hero p{margin:0;max-width:36em;color:var(--mute)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:20px}
-h2{font:700 1.15rem Georgia,serif;margin:0 0 12px}
-label{display:block;font-size:.88rem;color:var(--mute);margin:12px 0 4px}
-input,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+img[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 600px at 50% -10%,#1d1440 0%,var(--bg) 60%)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.aurora i:nth-child(1){width:46vmax;height:46vmax;background:#6d4bff;left:-14vmax;top:-10vmax;animation:drift1 22s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:38vmax;height:38vmax;background:#ff8a3c;right:-12vmax;top:22vh;opacity:.28;animation:drift2 26s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:34vmax;height:34vmax;background:#22d3a0;left:18vw;bottom:-18vmax;opacity:.22;animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vw,14vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-16vw,-12vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(12vw,-16vh) scale(1.2)}}
+main{max-width:940px;margin:0 auto;padding:18px 18px 80px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.brand svg{width:34px;height:34px;flex:none}
+.right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.84rem;color:var(--mute);backdrop-filter:blur(10px)}
+.chip img{height:18px;width:auto;display:block}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#fff;background:var(--grad);background-size:160% 100%;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s,background-position .4s;box-shadow:0 6px 24px -8px rgba(124,92,255,.7)}
+button:hover:not(:disabled){transform:translateY(-1px);background-position:100% 0}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+button.alt:hover:not(:disabled){border-color:var(--vio2);background:rgba(124,92,255,.12)}
+button.go{background:linear-gradient(120deg,#22d3a0,#7c5cff);box-shadow:0 6px 24px -8px rgba(34,211,160,.6)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--cop);outline-offset:2px}
+#make{position:relative}
+#make::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:shine 3.6s infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;padding:30px 0 12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{order:-1;max-width:190px;margin:0 auto}}
+.hero h1{font-size:clamp(2.2rem,6.4vw,3.6rem);line-height:1.04;margin:14px 0;letter-spacing:-.035em;font-weight:800}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+.hero p{color:var(--mute);max-width:34em;margin:0 0 20px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.art{width:100%;max-width:340px;justify-self:center;filter:drop-shadow(0 20px 50px rgba(124,92,255,.35))}
+.art svg{width:100%;height:auto;display:block;overflow:visible}
+.s1,.s2,.s3{transform-origin:160px 160px}
+.s1{animation:spin 40s linear infinite}.s2{animation:spin 26s linear infinite reverse}.s3{animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{animation:pulse 3.2s ease-in-out infinite;transform-origin:160px 160px}
+@keyframes pulse{50%{opacity:.35;transform:scale(1.12)}}
+.lock{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(10px)}
+.fact b{display:block;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.fact span{font-size:.95rem;word-break:break-all}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:8px 0 26px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:transform .25s,border-color .25s;backdrop-filter:blur(10px)}
+.step:hover{transform:translateY(-4px);border-color:var(--vio2)}
+.step b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--grad);font-size:1rem;margin-bottom:10px}
+.step h3{margin:0 0 4px;font-size:1.08rem;letter-spacing:-.01em}
+.step p{margin:0;color:var(--mute);font-size:.93rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:20px;backdrop-filter:blur(14px)}
+h2{font-size:1.25rem;margin:0 0 12px;letter-spacing:-.02em}
+label{display:block;font-size:.86rem;color:var(--mute);margin:14px 0 5px}
+input,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,5,20,.55);color:var(--ink)}
+input::placeholder{color:#6f6a92}
+select option{background:#15102b;color:var(--ink)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
-.vault{border-top:1px solid var(--line);padding:16px 0}
+.tip{color:var(--mute);font-size:.88rem;margin:12px 0 14px}
+.vault{border-top:1px solid var(--line);padding:18px 0}
 .vault:first-of-type{border-top:0;padding-top:0}
 .vhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
-.bal{font:700 1.6rem Georgia,serif}
+.bal{font-size:1.9rem;font-weight:800;letter-spacing:-.03em}
 .meta{color:var(--mute);font-size:.88rem;word-break:break-all}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;background:var(--ok)}
-.bar i.warn{background:var(--acc)}
-.bar i.dead{background:var(--bad)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.acts input{width:110px}
+.bar{height:9px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#22d3a0,#7c5cff,#22d3a0);background-size:200% 100%;animation:flow 3s linear infinite;transition:width 1s linear}
+.bar i.warn{background:linear-gradient(90deg,#ff9a3c,#ffcf66,#ff9a3c);background-size:200% 100%}
+.bar i.dead{background:var(--pink);animation:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.acts input{width:120px}
+.wide{width:100%!important}
 .empty{color:var(--mute)}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;max-width:92vw;display:none;z-index:9}
-#toast.err{background:var(--bad)}
+.vault details{background:none;border:0;padding:0;margin:12px 0 0}
+.vault summary{font-weight:600;color:var(--vio2);cursor:pointer}
+.vault .hist{margin-top:8px}.vault .hist div{padding:3px 0;border-bottom:1px dashed var(--line)}
+a{color:var(--vio2)}
+a.btn{display:inline-block;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 15px;text-decoration:none;font-weight:600}
+a.btn:hover{border-color:var(--vio2);background:rgba(124,92,255,.12)}
+#notice{background:rgba(255,154,60,.12);border:1px solid rgba(255,154,60,.45);border-radius:14px;padding:14px;margin-bottom:20px;display:none}
+details.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;transition:border-color .2s}
+details.q[open]{border-color:var(--vio2)}
+details.q summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.q summary::after{content:"+";color:var(--cop);font-size:1.2rem;line-height:1}
+details.q[open] summary::after{content:"–"}
+details.q p{margin:8px 0 0;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1538;border:1px solid var(--vio2);color:#fff;padding:12px 18px;border-radius:14px;max-width:92vw;display:none;z-index:9;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#toast.err{background:#3a1224;border-color:var(--pink)}
 #toast a{color:#ffd9b8}
-#notice{background:#fff4e8;border:1px solid #efc9a3;border-radius:12px;padding:14px;margin-bottom:20px;display:none}
-a{color:var(--acc)}
-footer{color:var(--mute);font-size:.85rem;margin-top:30px}
-code{background:#dfe8e4;padding:1px 5px;border-radius:4px;font-size:.88em}
+footer{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);color:var(--mute);font-size:.88rem}
+.built{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--ink);font-weight:600}
+.built img{height:26px;width:auto}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.88em}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
+<script>document.documentElement.className="js"</script>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
   <header>
-    <div class="brand">Legacy Vault</div>
-    <div>
-      <span class="chip" id="net">QMS Testnet 2 · connecting…</span>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="9" y="14" width="14" height="10" rx="3" fill="#fff"/></svg>
+      Legacy Vault
+    </div>
+    <div class="right">
+      <span class="chip"><img src="qms-logo.svg" alt="QMS" hidden onload="this.hidden=false" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='qms-logo.png'}else{this.remove()}"><span class="dot"></span><span id="net">QMS Testnet 2 · connecting…</span></span>
       <button id="connect">Connect wallet</button>
     </div>
   </header>
 
   <section class="hero">
-    <h1>Funds that pass on if you stop checking in.</h1>
-    <p>Lock QMS in a vault, name who should receive it, and check in now and then. Miss your window and your beneficiary can claim the vault. Until then every coin is yours, and you can withdraw at any time. No admin, no fees, no one in the middle.</p>
+    <div>
+      <span class="chip"><span class="dot"></span>Live prototype · QMS Testnet 2</span>
+      <h1>Pass it on, <span class="grad">on your terms.</span></h1>
+      <p>Lock QMS in a vault, name who should receive it, and check in now and then. Miss your window and your beneficiary can claim it. Until then every coin is yours. No admin, no fees, no one in the middle.</p>
+      <div class="cta"><button onclick="document.getElementById('create').scrollIntoView()">Create a vault</button><a class="btn" href="#how">How it works</a></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 320 320">
+        <defs>
+          <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".55" stop-color="#b66cff"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
+          <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7c5cff" stop-opacity=".55"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="glow" cx="160" cy="160" r="105" fill="url(#core)"/>
+        <g class="s1"><circle cx="160" cy="160" r="146" fill="none" stroke="url(#ring)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/></g>
+        <g class="s2"><circle cx="160" cy="160" r="122" fill="none" stroke="url(#ring)" stroke-width="3" stroke-dasharray="70 40 12 40"/></g>
+        <g class="s3"><circle cx="160" cy="160" r="98" fill="none" stroke="#3ddc97" stroke-width="2" stroke-dasharray="2 14" stroke-linecap="round"/><circle cx="160" cy="62" r="6" fill="#ff9a3c"/></g>
+        <circle cx="160" cy="160" r="74" fill="rgba(12,9,26,.8)" stroke="rgba(255,255,255,.16)"/>
+        <g class="lock"><path d="M136 152v-14a24 24 0 0 1 48 0v14" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/><rect x="124" y="150" width="72" height="54" rx="14" fill="url(#ring)"/><circle cx="160" cy="173" r="7" fill="#0c091a"/><rect x="157" y="176" width="6" height="14" rx="3" fill="#0c091a"/></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="facts rv" aria-label="At a glance">
+    <div class="fact"><b>Network</b><span>QMS Testnet 2 · chain 19480</span></div>
+    <div class="fact"><b>Contract</b><span><a id="cl" href="#" target="_blank" rel="noopener">view on QMSScan</a></span></div>
+    <div class="fact"><b>Admin keys</b><span>None. No fees, no upgrades.</span></div>
+    <div class="fact"><b>Tests</b><span>14 contract checks, 12 app checks</span></div>
+  </section>
+
+  <section class="steps" id="how" aria-label="How it works">
+    <div class="step rv"><b>1</b><h3>Lock and name</h3><p>Put QMS in a vault, name who should receive it, and choose how long you can be silent.</p></div>
+    <div class="step rv"><b>2</b><h3>Check in</h3><p>One tap now and then resets the clock. Adding or withdrawing funds counts too.</p></div>
+    <div class="step rv"><b>3</b><h3>Pass it on</h3><p>If the window runs out, your beneficiary can claim the vault. Not before.</p></div>
   </section>
 
   <div id="notice"></div>
 
-  <section class="panel" id="create">
+  <section class="panel rv" id="create">
     <h2>Create a vault</h2>
     <label for="ben">Beneficiary address</label>
     <input id="ben" placeholder="0x…" autocomplete="off" spellcheck="false">
@@ -81,24 +185,40 @@ code{background:#dfe8e4;padding:1px 5px;border-radius:4px;font-size:.88em}
         </div>
       </div>
     </div>
-    <p class="meta">Tip for a quick demo: choose 1 minute, wait, and try claiming from the beneficiary's wallet.</p>
+    <p class="tip">Tip for a quick demo: choose 1 minute, wait, and try claiming from the beneficiary's wallet.</p>
     <button class="go" id="make">Create vault</button>
   </section>
 
-  <section class="panel">
+  <section class="panel rv">
     <h2>Your vaults</h2>
     <div id="mine" class="empty">Connect your wallet to see your vaults.</div>
   </section>
 
-  <section class="panel">
+  <section class="panel rv">
     <h2>Left to you</h2>
     <div id="inherit" class="empty">Connect your wallet to see vaults that name you as beneficiary.</div>
   </section>
 
+  <section class="rv" aria-label="Plain answers">
+    <h2>Plain answers</h2>
+    <details class="q"><summary>Is this real money?</summary><p>No. This is a testnet prototype. The coins have no value and the network can be reset at any time.</p></details>
+    <details class="q"><summary>Can anyone take my funds?</summary><p>Not through the contract. Only you can withdraw, and your beneficiary can claim only after your window passes. There is no admin key. The contract has not been audited, so keep it to testnet.</p></details>
+    <details class="q"><summary>What counts as a check-in?</summary><p>Tapping "I'm still here", adding funds, or withdrawing funds. Each one restarts the countdown.</p></details>
+    <details class="q"><summary>What if I lose my wallet key?</summary><p>Whoever holds your owner key controls the vault. If you lose it you can't check in, and after your window the beneficiary can claim. Back your key up safely.</p></details>
+    <details class="q"><summary>Does my beneficiary have to do anything now?</summary><p>No. They only act if your window runs out.</p></details>
+  </section>
+
   <footer>
-    Testnet only. Funds have no real value, and testnet state can be reset. Built for
-    <a href="https://docs.qms.finance" target="_blank" rel="noopener">QMS</a>, a post-quantum, EVM-compatible layer 1.
-    Contract source and tests are in the GitHub repository.
+    <div class="built"><img src="qms-logo.svg" alt="" hidden onload="this.hidden=false" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='qms-logo.png'}else{this.remove()}">Built for QMS Network, the post-quantum layer 1</div>
+    <div class="links">
+      <a href="https://github.com/Yachtmask/legacy-vault" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://docs.qms.finance" target="_blank" rel="noopener">QMS docs</a>
+      <a href="https://faucet.testnet.qms.finance" target="_blank" rel="noopener">Testnet faucet</a>
+      <a href="https://x.com/QMSnetwork" target="_blank" rel="noopener">QMS on X</a>
+      <a href="https://t.me/QMSNetworkOfficial" target="_blank" rel="noopener">QMS Telegram</a>
+      <a href="https://discord.com/invite/qmsnetwork" target="_blank" rel="noopener">QMS Discord</a>
+    </div>
+    <p>© 2026 Legacy Vault · Community-built testnet prototype, not audited and not an official QMS product.</p>
   </footer>
 </main>
 <div id="toast" role="status"></div>
@@ -108,6 +228,7 @@ code{background:#dfe8e4;padding:1px 5px;border-radius:4px;font-size:.88em}
 // ---- Configuration (edit after you deploy) --------------------------------
 const CONTRACT = "0xBb4cd4FC7f9C4387A6681cAfa10d77EFA0b1EF69";   // deployed LegacyVault on QMS Testnet. Open the page with ?contract=0x… to try a different deployment
 const CHAIN_ID = 19480;
+const FROM_BLOCK = 0;   // optional: set to the block your contract was deployed in (see QMSScan) so activity loads faster
 const RPC = "https://rpc.testnet.qms.finance";
 const EXPLORER = "https://testnet.qmsscan.io";
 // ---------------------------------------------------------------------------
@@ -121,6 +242,12 @@ const ABI = [
   "function getVault(uint256 id) view returns (address owner,address beneficiary,uint64 interval,uint64 lastCheckIn,bool claimed,uint256 balance,uint256 expiresAt,bool claimable)",
   "function vaultsOfOwner(address) view returns (uint256[])",
   "function vaultsOfBeneficiary(address) view returns (uint256[])",
+  "function setBeneficiary(uint256 id, address beneficiary)",
+  "function setInterval(uint256 id, uint64 interval)",
+  "event VaultCreated(uint256 indexed id, address indexed owner, address indexed beneficiary, uint64 interval, uint256 amount)",
+  "event CheckedIn(uint256 indexed id, uint64 at)","event Deposited(uint256 indexed id, uint256 amount)",
+  "event Withdrawn(uint256 indexed id, uint256 amount)","event BeneficiaryChanged(uint256 indexed id, address indexed beneficiary)",
+  "event IntervalChanged(uint256 indexed id, uint64 interval)","event Claimed(uint256 indexed id, address indexed beneficiary, uint256 amount)",
   "error NotOwner()","error NotBeneficiary()","error NotExpired()","error AlreadyClaimed()",
   "error BadBeneficiary()","error BadInterval()","error NoFunds()","error InsufficientBalance()",
   "error TransferFailed()","error Reentrancy()"
@@ -136,6 +263,7 @@ const FRIENDLY = {
 const $ = id => document.getElementById(id);
 const E = ethers;
 const contractAddr = new URLSearchParams(location.search).get("contract") || CONTRACT;
+if (E.isAddress(contractAddr)) { const cl = document.getElementById("cl"); cl.href = EXPLORER + "/address/" + contractAddr; cl.textContent = contractAddr.slice(0,6) + "…" + contractAddr.slice(-4) + " on QMSScan"; }
 const hasContract = E.isAddress(contractAddr);
 let account = null, signer = null, wc = null;          // wc = contract bound to the wallet
 const reader = new E.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork: true });
@@ -198,55 +326,101 @@ async function refresh(){
   if (!rc || !account) return;
   try {
     const [o, b] = await Promise.all([rc.vaultsOfOwner(account), rc.vaultsOfBeneficiary(account)]);
-    const mine = await load(o.slice().reverse());
-    const inh = (await load([...new Set(b.map(Number))].reverse())).filter(r => r.v.beneficiary.toLowerCase() === account.toLowerCase());
+    const mine = await load(Array.from(o).reverse());   // Array.from: ethers returns frozen arrays that can't be reversed in place
+    const inh = (await load([...new Set(Array.from(b, Number))].reverse())).filter(r => r.v.beneficiary.toLowerCase() === account.toLowerCase());
     rows = { mine, inherit: inh }; render();
   } catch (e) { toast(explain(e), true); }
 }
 
+function cdInfo(v, side, now){
+  const left = Number(v.expiresAt) - now, pct = Math.max(0, Math.min(100, left / Number(v.interval) * 100));
+  if (side === "mine") return { left, pct: v.claimed ? 100 : pct, cls: v.claimed || left <= 0 ? "dead" : pct < 25 ? "warn" : "",
+    text: v.claimed ? "Claimed by your beneficiary" : left <= 0 ? "Check-in overdue, your beneficiary can claim" : "Next check-in due in " + dur(left) };
+  return { left, text: v.claimed ? "Already claimed" : v.balance === 0n ? "Empty" : left <= 0 ? "Ready to claim" : "Locked for another " + dur(left) };
+}
+function gcal(id, v){
+  const lead = Math.min(86400, Number(v.interval) * 0.2), start = Number(v.expiresAt) - lead;
+  const f = t => new Date(t * 1000).toISOString().replace(/[-:]|\.\d{3}/g, "");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Check in: Legacy Vault #" + id) +
+    "&dates=" + f(start) + "/" + f(start + 900) + "&details=" + encodeURIComponent("Open " + location.origin + location.pathname + " and tap I'm still here, or your beneficiary can claim the vault.");
+}
+function snap(){
+  const o = {};
+  document.querySelectorAll(".vault").forEach(b => { const d = b.querySelector("details");
+    o[b.dataset.side + b.dataset.id] = { f: [...b.querySelectorAll("input,select")].map(i => i.value), open: d ? d.open : false, h: (b.querySelector(".hist") || {}).innerHTML || "" }; });
+  return o;
+}
+function unsnap(o){
+  document.querySelectorAll(".vault").forEach(b => { const s = o[b.dataset.side + b.dataset.id]; if (!s) return;
+    [...b.querySelectorAll("input,select")].forEach((i, n) => { if (s.f[n] !== undefined) i.value = s.f[n]; });
+    const d = b.querySelector("details"); if (d) d.open = s.open;
+    const h = b.querySelector(".hist"); if (h) h.innerHTML = s.h; });
+}
+
 function render(){
-  const now = Date.now()/1000;
-  // Keep whatever the person is typing: the list redraws every second for the countdowns.
-  const keep = {}; let focusId = null;
-  document.querySelectorAll(".vault").forEach(box => {
-    const i = box.querySelector("input"); if (!i) return;
-    const k = box.closest(".panel").querySelector("h2").textContent + box.dataset.id;
-    keep[k] = i.value; if (document.activeElement === i) focusId = k;
-  });
+  const now = Date.now()/1000, saved = snap();
   $("mine").innerHTML = rows.mine.length ? rows.mine.map(({id, v}) => {
-    const left = Number(v.expiresAt) - now, pct = Math.max(0, Math.min(100, left / Number(v.interval) * 100));
-    const state = v.claimed ? "Claimed by your beneficiary" : left <= 0 ? "Check-in overdue, your beneficiary can claim" : "Next check-in due in " + dur(left);
-    const cls = v.claimed || left <= 0 ? "dead" : pct < 25 ? "warn" : "";
-    const live = !v.claimed;
-    return `<div class="vault" data-id="${id}">
+    const c = cdInfo(v, "mine", now), live = !v.claimed;
+    return `<div class="vault" data-id="${id}" data-side="mine">
       <div class="vhead"><span class="bal">${fmtQ(v.balance)} QMS</span><span class="meta">Vault #${id}</span></div>
       <div class="meta">Beneficiary ${v.beneficiary}</div>
-      <div class="bar"><i class="${cls}" style="width:${v.claimed ? 100 : pct}%"></i></div>
-      <div class="meta">${state}</div>
+      <div class="bar"><i class="${c.cls}" style="width:${c.pct}%"></i></div>
+      <div class="meta cd">${c.text}</div>
       ${live ? `<div class="acts">
         <button data-act="checkin">I'm still here</button>
         <input type="number" min="0" step="any" placeholder="QMS" aria-label="Amount">
         <button class="alt" data-act="deposit">Add</button>
-        <button class="alt" data-act="withdraw">Withdraw</button></div>` : ""}
+        <button class="alt" data-act="withdraw">Withdraw</button></div>
+      <details><summary>More options</summary>
+        <div class="acts"><input class="wide" data-f="ben" placeholder="New beneficiary address 0x…" aria-label="New beneficiary" autocomplete="off" spellcheck="false">
+          <button class="alt" data-act="setben">Change beneficiary</button></div>
+        <div class="acts"><input data-f="iv" type="number" min="1" step="1" placeholder="New window" aria-label="New check-in window">
+          <select data-f="ivu" aria-label="Unit"><option value="60">minutes</option><option value="3600">hours</option><option value="86400" selected>days</option></select>
+          <button class="alt" data-act="setint">Change window</button></div>
+        <div class="acts"><a class="btn" href="${gcal(id, v)}" target="_blank" rel="noopener">Add reminder to calendar</a>
+          <button class="alt" data-act="copy">Copy note for beneficiary</button></div>
+      </details>` : ""}
+      <details><summary>Activity</summary><div class="acts"><button class="alt" data-act="hist">Load activity</button></div><div class="hist meta"></div></details>
     </div>`;
   }).join("") : "You have no vaults yet. Create one above.";
 
   $("inherit").innerHTML = rows.inherit.length ? rows.inherit.map(({id, v}) => {
-    const left = Number(v.expiresAt) - now;
-    const state = v.claimed ? "Already claimed" : v.balance === 0n ? "Empty" : left <= 0 ? "Ready to claim" : "Locked for another " + dur(left);
-    return `<div class="vault" data-id="${id}">
+    const c = cdInfo(v, "inherit", now);
+    return `<div class="vault" data-id="${id}" data-side="inherit">
       <div class="vhead"><span class="bal">${fmtQ(v.balance)} QMS</span><span class="meta">Vault #${id}</span></div>
-      <div class="meta">From ${v.owner}</div><div class="meta">${state}</div>
-      <div class="acts"><button class="go" data-act="claim" ${!v.claimed && v.balance > 0n && left <= 0 ? "" : "disabled"}>Claim</button></div>
+      <div class="meta">From ${v.owner}</div><div class="meta cd">${c.text}</div>
+      <div class="acts"><button class="go" data-act="claim" ${!v.claimed && v.balance > 0n && c.left <= 0 ? "" : "disabled"}>Claim</button></div>
     </div>`;
   }).join("") : "Nothing has been left to this wallet.";
+  unsnap(saved);
+}
 
-  document.querySelectorAll(".vault").forEach(box => {
-    const i = box.querySelector("input"); if (!i) return;
-    const k = box.closest(".panel").querySelector("h2").textContent + box.dataset.id;
-    if (keep[k] !== undefined) i.value = keep[k];
-    if (focusId === k) i.focus();
-  });
+function tick(){            // updates countdowns every second without redrawing, so typing is never interrupted
+  const now = Date.now()/1000;
+  [["mine", rows.mine], ["inherit", rows.inherit]].forEach(([side, list]) => list.forEach(({id, v}) => {
+    const box = document.querySelector(`.vault[data-side="${side}"][data-id="${id}"]`); if (!box) return;
+    const c = cdInfo(v, side, now); box.querySelector(".cd").textContent = c.text;
+    if (side === "mine") { const bar = box.querySelector(".bar i"); bar.style.width = c.pct + "%"; bar.className = c.cls; }
+    else { const cb = box.querySelector('[data-act="claim"]'); if (cb) cb.disabled = !(!v.claimed && v.balance > 0n && c.left <= 0); }
+  }));
+}
+
+const EVT = { VaultCreated: "Vault created", CheckedIn: "Checked in", Deposited: "Added funds", Withdrawn: "Withdrew funds",
+  BeneficiaryChanged: "Beneficiary changed", IntervalChanged: "Window changed", Claimed: "Claimed by beneficiary" };
+async function history(id, el){
+  el.textContent = "Loading…";
+  try {
+    const prov = rc.runner.provider || rc.runner;
+    const logs = await prov.getLogs({ address: contractAddr, fromBlock: FROM_BLOCK, toBlock: "latest", topics: [null, E.zeroPadValue(E.toBeHex(id), 32)] });
+    const items = await Promise.all(logs.slice(-12).reverse().map(async l => {
+      const p = rc.interface.parseLog(l), blk = await prov.getBlock(l.blockNumber);
+      const amt = p.args.amount !== undefined ? " · " + fmtQ(p.args.amount) + " QMS" : "";
+      return new Date(Number(blk.timestamp) * 1000).toLocaleString() + " · " + (EVT[p.name] || p.name) + amt;
+    }));
+    el.innerHTML = items.length ? items.map(t => "<div>" + t + "</div>").join("") : "No activity found.";
+  } catch (e) {
+    el.innerHTML = "Couldn't load activity here. <a href=\"" + EXPLORER + "/address/" + contractAddr + "\" target=\"_blank\" rel=\"noopener\">View it on QMSScan</a>.";
+  }
 }
 
 async function send(label, method, args, value){
@@ -277,15 +451,26 @@ document.addEventListener("click", ev => {
   const box = b.closest(".vault"), id = BigInt(box.dataset.id), inp = box.querySelector("input");
   const amt = () => { if (!(Number(inp.value) > 0)) { toast("Enter an amount first.", true); return null; } return E.parseEther(inp.value); };
   const act = b.dataset.act;
+  if (act === "setben") { const v = box.querySelector('[data-f="ben"]').value.trim(); if (!E.isAddress(v)) return toast("Enter a valid address (starts with 0x).", true); return send("Changing beneficiary", "setBeneficiary", [id, v]); }
+  if (act === "setint") { const n = Number(box.querySelector('[data-f="iv"]').value) * Number(box.querySelector('[data-f="ivu"]').value); if (!(n >= 60)) return toast("The window must be at least 1 minute.", true); return send("Changing window", "setInterval", [id, n]); }
+  if (act === "hist") return history(Number(id), box.querySelector(".hist"));
+  if (act === "copy") { const r = rows.mine.find(x => BigInt(x.id) === id); const t = "I named you as beneficiary of my Legacy Vault #" + id + " on QMS Testnet. If I stop checking in for " + dur(Number(r.v.interval)) + ", you can claim it here: " + location.origin + location.pathname;
+    return (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied. Send it to your beneficiary."), () => toast(t)); }
   if (act === "checkin") send("Checking in", "checkIn", [id]);
   if (act === "claim") send("Claiming", "claim", [id]);
   if (act === "deposit") { const a = amt(); if (a) send("Adding funds", "deposit", [id], a); }
   if (act === "withdraw") { const a = amt(); if (a) send("Withdrawing", "withdraw", [id, a]); }
 });
 
-setInterval(render, 1000);
-setInterval(() => { pulse(); refresh(); }, 15000);
+setInterval(tick, 1000);
+setInterval(() => { pulse(); if (!document.activeElement || !document.activeElement.closest(".vault")) refresh(); }, 15000);
 pulse();
+</script>
+<script>
+(function(){var els=document.querySelectorAll(".rv");
+if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+els.forEach(function(e,i){e.style.transitionDelay=(i%3)*90+"ms";io.observe(e)})})();
 </script>
 </body>
 </html>
